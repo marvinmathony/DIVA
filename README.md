@@ -2,8 +2,7 @@
 
 Code for the paper's three result sections (simulated bandit data, the Dezfouli et al. 2019 clinical
 dataset, and the three-task dataset of Witte et al.). This branch contains **only the scripts and
-notebooks behind the figures and numbers reported in the paper**. No data, checkpoints, latents or
-rendered figures are tracked; the `.gitignore` blocks them.
+notebooks behind the figures and numbers reported in the paper**. No data, checkpoints, latents.
 
 Code names predate the paper's terminology: `idrnn` = DIVA, `vanilla` = unconstrained RNN,
 `cp_rnn` = DIVA with its latent zeroed (CPRNN). Display labels are mapped at plot time in
