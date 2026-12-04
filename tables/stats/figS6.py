@@ -13,8 +13,7 @@ from tables.stats.fig4 import load, fmt_p, fmt_ci, fmt_bf2, r2_row, p_pearson
 
 __all__ = ["rows", "text_rows"]
 
-TRAITS_C = [("S4-062", "PANAS_PA", "positive affect (PANAS+)"), ("S4-063", "PANAS_NA", "negative affect (PANAS-)"), ("S4-064", "CEI", "curiosity"),
-            ("S4-065", "BIG5_open", "openness")]
+TRAITS_C = [("S4-062", "PANAS_PA", "positive affect (PANAS+)"), ("S4-065", "BIG5_open", "openness")]   # the two traits drawn in Fig. S6c
 
 def _attrition():
     """Point-biserial r(trait, has-S2) and Welch t-test returners vs non-returners among the session-1 participants, per trait."""

@@ -49,8 +49,6 @@ S4-047,step-1 embeddings versus step-2 posteriors (Fig. S3),S3d,"variance in ẑ
 S4-048,step-1 embeddings versus step-2 posteriors (Fig. S3),S3d,"same, multi-task data (10 seeds; not shown)",236,R^2 = 0.16 ± 0.08,–,–,–
 S4-049,step-1 embeddings versus step-2 posteriors (Fig. S3),S3d,"ΔAUC diagnosis, ẑ - μ (d_z = 8; 0.650 vs 0.598; paired resamples, B = 1,000)",101,Δ = 0.045 ± 0.025; P(Δ>0) = 0.97,–,"[0.001, 0.104]",–
 S4-050,step-1 embeddings versus step-2 posteriors (Fig. S3),S3d,"Δ R^2 working memory (composite), ẑ - μ (0.119 vs 0.055; paired resamples, B = 500)",175,Δ = 0.073 ± 0.095; P(Δ>0) = 0.99,–,"[0.014, 0.128]",–
-S4-051,step-1 embeddings versus step-2 posteriors (Fig. S3),S3d,"ΔAUC diagnosis, μ - RNN h (0.598 vs 0.588)",101,Δ = 0.001 ± 0.025; P(Δ>0) = 0.55,–,"[-0.058, 0.044]",–
-S4-052,step-1 embeddings versus step-2 posteriors (Fig. S3),S3d,"Δ R^2 working memory (composite), μ - RNN h (0.055 vs 0.026)",175,Δ = 0.015 ± 0.094; P(Δ>0) = 0.80,–,"[-0.062, 0.071]",–
 S4-053,Dezfouli et al. latent representations (Fig. S4),S4,"η^2 diagnosis \to DIVA embedding dimension 3 (canonical model, d_z = 8; one-way ANOVA)",101,"η^2 = 0.138, F(2, 98) = 7.83",0.0007,–,17.7
 S4-054,Dezfouli et al. latent representations (Fig. S4),S4,"same, dimension 8",101,"η^2 = 0.087, F(2, 98) = 4.69",0.011,–,1.0
 S4-055,Dezfouli et al. latent representations (Fig. S4),S4,"same, dimensions 1, 2 and 4–7",101,"η^2 = 0.014–0.067, F(2, 98) ≤ 3.50",≥ 0.034,–,≤ 0.32
@@ -61,8 +59,6 @@ S4-059,session coverage and extraction (multi-task data; Figs. S6–S8),S6b,"has
 S4-060,session coverage and extraction (multi-task data; Figs. S6–S8),S6b,"has-S2 decodability, DIVA z, LOO r (one-sided)",236,r = 0.12,0.034,–,0.81
 S4-061,session coverage and extraction (multi-task data; Figs. S6–S8),S6b,"has-S2 decodability, RNN h (session 1 only), LOO r (one-sided)",236,r = -0.13,0.980,–,0.027
 S4-062,session coverage and extraction (multi-task data; Figs. S6–S8),S6c,"positive affect (PANAS+), returners - non-returners (Welch; point-biserial r = -0.24)",175/61,t(90.3) = -3.41,<0.001,"[-0.76, -0.20]",33.3
-S4-063,session coverage and extraction (multi-task data; Figs. S6–S8),S6c,"negative affect (PANAS-), same (r = -0.02)",175/61,t(87.6) = -0.34,0.736,"[-0.17, 0.12]",0.17
-S4-064,session coverage and extraction (multi-task data; Figs. S6–S8),S6c,"curiosity, same (r = -0.04)",175/61,t(111.0) = -0.62,0.537,"[-0.35, 0.18]",0.19
 S4-065,session coverage and extraction (multi-task data; Figs. S6–S8),S6c,"openness, same (r = 0.15)",175/61,t(92.8) = 2.09,0.040,"[0.01, 0.56]",1.21
 S4-066,session coverage and extraction (multi-task data; Figs. S6–S8),S6d,"LOO R^2 working memory (composite), RNN h, all available data",175,R^2 = 0.070 ± 0.018,≤ 0.0001,–,100
 S4-067,session coverage and extraction (multi-task data; Figs. S6–S8),S6d,"LOO R^2 working memory (composite), RNN h, session 1 only",175,R^2 = 0.026 ± 0.018,0.016,–,2.02

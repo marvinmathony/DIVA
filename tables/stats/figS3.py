@@ -1,4 +1,4 @@
-"""Statistics of Supplementary Fig. S3 (step-1 embeddings versus step-2 posteriors): Table S4 rows S4-022..S4-052 and the numbers of
+"""Statistics of Supplementary Fig. S3 (step-1 embeddings versus step-2 posteriors): Table S4 rows S4-022..S4-050 and the numbers of
 Supplementary Section 3. Synthetic tests are paired over datasets (seed-averaged per dataset); human rows summarise training-set bootstraps.
 """
 import sys
@@ -59,9 +59,7 @@ def rows():
             for id, lab, n, f in (("S4-047", "variance in ẑ explained by μ (leave-one-out R^2), Dezfouli et al. (d_z = 8; mean ± s.d. over 30 seeds)", 101, fid["dezfouli"]),
                                   ("S4-048", "same, multi-task data (10 seeds)", 236, fid["multitask"]))]
     out += [_boot_row("S4-049", "ΔAUC diagnosis, ẑ - μ (d_z = 8; paired resamples, B = 1,000)", hum, "diagnosis_macroAUC", "z_step1 - mu_step2"),
-            _boot_row("S4-050", "Δ R^2 working memory (composite), ẑ - μ (paired resamples, B = 500)", hum, "WM_composite_R2", "z_step1 - mu_step2"),
-            _boot_row("S4-051", "ΔAUC diagnosis, μ - RNN h", hum, "diagnosis_macroAUC", "mu_step2 - h_rnn"),
-            _boot_row("S4-052", "Δ R^2 working memory (composite), μ - RNN h", hum, "WM_composite_R2", "mu_step2 - h_rnn")]
+            _boot_row("S4-050", "Δ R^2 working memory (composite), ẑ - μ (paired resamples, B = 500)", hum, "WM_composite_R2", "z_step1 - mu_step2")]
     return out
 
 

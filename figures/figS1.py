@@ -28,9 +28,9 @@ def paired_bf(a, b): return float(bayesfactor_ttest(stats.ttest_rel(a, b).statis
 def bracket(ax, x1, x2, y, h, txt): ax.plot([x1, x2], [y + h, y + h], lw=0.5, c="black"); ax.text((x1 + x2) / 2, y + h * 1.1, txt, ha="center", va="bottom", fontsize=6)
 
 PANELS = [("synthetic/within_participant/per_participant_nll.csv", "Synthetic (5 datasets)\nlast 20% of trials held out"),
-          ("dezfouli/within_participant/last20_per_participant_nll.csv", "Dezfouli\nlast 20% of each block held out"),
-          ("dezfouli/within_participant/heldout_blocks_per_participant_nll.csv", "Dezfouli\n2 of 12 blocks held out"),
-          ("multitask/within_participant/per_participant_nll.csv", "Thalmann (3 tasks)\nblocks / last 20% held out")]
+          ("dezfouli/within_participant/last20_per_participant_nll.csv", "Dezfouli et al.\nlast 20% of each block held out"),
+          ("dezfouli/within_participant/heldout_blocks_per_participant_nll.csv", "Dezfouli et al.\n2 of 12 blocks held out"),
+          ("multitask/within_participant/per_participant_nll.csv", "Witte et al. (3 tasks)\nblocks / last 20% held out")]
 KEYS = [("CPRNN", "CP RNN", COL_CPRNN), ("step1_model", "Step-1\nmodel", COL_DIVA), ("RNN", "RNN", COL_RNN)]   # relabel() -> paper names
 
 

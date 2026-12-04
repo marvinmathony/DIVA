@@ -7,7 +7,6 @@ T-fig4-51,"SI text says lambda = 0.2 in seven of nine multi-task folds; selected
 T-figS6-07,"Openness-has_S2 point-biserial r = 0.145: SI text 0.14, Table S4 and figure 0.15"
 T-fig2-03,"Best hier. held-out NLL 99.246 printed as 99.3 (should be 99.2)"
 S4-037,"BF 0.3148 printed as 0.32"
-S4-051,"P(Delta > 0) = 0.555 printed as 0.55 (truncated; S4-049 0.975 likewise printed as 0.97)"
 T-figS3-07,"Fidelity at d_z = 8 is 0.02496, printed as 0.03"
 T-fig3-22,"Methods say at least 15 seeds per fold; the Dezfouli held-out models (Fig. 3a) use 10 seeds per fold (SI also says 100)"
 T-figS9-19,"Depression one-vs-rest AUC at the other d_z ranges 0.46-0.55 (0.552 at d_z = 12); paper says 0.46-0.52"

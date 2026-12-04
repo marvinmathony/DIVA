@@ -41,8 +41,8 @@ python figures/fig3.py                 # one figure -> figures/output/fig3.{pdf,
 python tables/make_tables.py           # Tables S3, S4 and all numbers quoted in the text -> tables/output/
 ```
 
-`tables/make_tables.py` recomputes the 215 rows of Supplementary Tables S3–S4 and 237 numbers quoted in the text and compares each with
-the value printed in the paper (`tables/expected/`). It reports 13 differences, all listed with an explanation in
+`tables/make_tables.py` recomputes the 211 rows of Supplementary Tables S3–S4 and 237 numbers quoted in the text and compares each with
+the value printed in the paper (`tables/expected/`). It reports 12 differences, all listed with an explanation in
 `tables/expected/known_differences.csv` (rounding in the paper, e.g. 99.246 printed as 99.3); it exits with an error on any other difference.
 
 | paper | script | results used |
