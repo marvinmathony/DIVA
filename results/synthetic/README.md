@@ -19,5 +19,5 @@ that shares one α vector across datasets; it enters only Fig. S1 (datasets 0, 2
 | `dz_ablation/` | Figs. S9, S10 (owned by the d_z-ablation figures) | |
 
 The canonical full-cohort models (all 200 agents, modal hyper-parameters of the nested CV, one seed per dataset picked by the minimum composite
-training loss) are kept in separate files (`canonical/`, `environment_decoding/`, `generative/`, `amortisation/{dz,n100,curve}.csv`) so that
-they can be replaced when these models are retrained.
+training loss; `models/synthetic/`) feed `canonical/`, `environment_decoding/`, `generative/` and `amortisation/{dz,n100,curve}.csv`. They were
+trained with an earlier version of the training code; see `experiments/synthetic/README.md`, section 3.

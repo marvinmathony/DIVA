@@ -18,9 +18,9 @@ model: CPRNN with the participants' embeddings). The many-seed pools and the per
 One DIVA and one unconstrained RNN per simulated dataset 100-109 (the ten datasets of the main text), each trained on all 200 training agents of
 its dataset with the modal hyper-parameters of the nested cross-validation (`experiments/synthetic/hyperparameters/canonical/dataset{D}/{diva,rnn}_spec.json`:
 DIVA d_z = 1, 10 units, lambda 0.2, 3,000 step-1 and 3,000 step-2 epochs; RNN 10 units, 15 for datasets 105 and 106, 3,000 epochs) under 30
-seeds; the seed with the lowest saved training loss was kept (`.../{diva,rnn}_choice.json`; there is no inner CV for these models). The
-evaluated checkpoint is the last one (epoch 3000). Step 1 of these models kept the state selected on a ground-truth criterion
-(`diva.train.train_step1_legacy`), as published; see `experiments/synthetic/README.md`, section 3.
+seeds; the seed with the lowest saved training loss was kept (`.../{diva,rnn}_choice.json`). The evaluated checkpoint is the last one
+(epoch 3000). These are the models behind the paper's figures; they were trained with an earlier version of the training code that differs
+in how epochs and seeds were selected (`experiments/synthetic/README.md`, section 3, which also gives the commands of the current pipeline).
 
 | path | content |
 |---|---|

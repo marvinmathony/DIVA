@@ -4,8 +4,9 @@ HPs come from the three per-fold winners only (outer test participants untouched
     modal_hp      the combination that wins >= 2 of 3 folds (synthetic DIVA and RNN, Dezfouli RNN)
     per_key_mode  per HP the value chosen by most folds, a 1/1/1 split going to the fold with the lowest cv_val_loss (multi-task; the Dezfouli
                   canonical DIVA recipe equals per_key_mode of the d_z = 3 winners with d_z = 8)
-pick_seed chooses the seed used for single-model figures among the trained full-cohort seeds: lowest cv_val_loss; for runs without inner CV
-(synthetic legacy trainers) the lowest training loss among the saved loss/epoch_*.npy files.
+pick_seed chooses the seed used for single-model figures among the trained full-cohort seeds: lowest cv_val_loss; for runs without an
+inner CV (the shipped synthetic full-cohort models, trained with an earlier version of the code) the lowest training loss among the saved
+loss/epoch_*.npy files.
 """
 import json, os
 from collections import Counter

@@ -1,7 +1,6 @@
 """Training data of the N = 100 sample-size pools (Fig. S3c): data/processed/dataset{D}_n100/ = the 100 training agents
 np.sort(default_rng(2026 + D).choice(200, 100, replace=False)) of data/processed/dataset{D} (sessions renumbered 0-99, selection in
-selected_idx.npy) and the same rows of the test simulation (the legacy step-1 trainer scores test agent i with training embedding i, so the
-test set may not be larger than the training set) [amort_n100_submit.build].
+selected_idx.npy) and the same rows of the test simulation, so that the directory has the standard layout.
 
 Usage: python experiments/synthetic/make_n100_data.py [--datasets 100 ... 109]
 """

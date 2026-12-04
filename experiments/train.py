@@ -3,8 +3,7 @@
 Data directory (--data_dir) layout, as written by the data-preparation scripts:
     xin_{train,test}.npy             inputs (P, [block,] trial, in_dim), -100 = padding
     c_{train,test}.npy               choices (P, [block,] trial), -100 = padding
-    choice_one_hot_{train,test}.npy  (P, [block,] trial, A); only A is read, and the one-hot choices for the legacy synthetic trainers
-    pA_{train,test}.npy              synthetic only: generative p(arm 0) (P, trial); read by the legacy full-cohort trainer only
+    choice_one_hot_{train,test}.npy  (P, [block,] trial, A); only the number of actions A is read
     task_ids_per_block.npy           multi-task only: task id of every block (block,)
     xin_enc_train.npy                optional separate encoder input (ignored with --same_enc_dec True)
 
@@ -13,18 +12,17 @@ Run directory (--run_dir; naming scheme of every published pool: experiments/REA
     frozen_decoder/policy_model.pt   step-1 model (lookup embeddings + CPRNN + task embedding)
     step1_z_lookup.npy               step-1 embeddings (n_train, d_z)
     checkpoints/epochNNNN.pt         final model every 100 epochs and at the selected epoch (after step 2.5 if run; the step-2 state is kept as
-                                     epochNNNN_pre_step25.pt); the legacy synthetic trainers also save epoch 1
+                                     epochNNNN_pre_step25.pt)
     loss/epoch_NNNN.npy              training loss at the saved epochs;  z_std_curve.npy  inner-CV spread of mu per epoch
 
-Training paths (as published):
-    human data (--dgp dezfouli|multitask), and synthetic data with --fold: step 1 selected on training loss, step-2 epochs chosen by inner
-        3-fold CV and refitted on all training participants (optional step 2.5); RNN epochs chosen by inner 3-fold CV and refitted.
-        --no_inner_cv True skips the CV and trains --epochs (within-participant-split arm, Fig. S1).
-    synthetic data without --fold (full-cohort models of Fig. 2c-e): the legacy trainers. Step 1 then selects on ground truth (KL to the
-        generative policy and accuracy on the separately simulated test agents; see diva.train.train_step1_legacy); step 2 and the RNN train
-        for --epochs. Pass --inner_cv True to use the inner-CV path instead.
-Random numbers are drawn in the original order (including the initialisation of model objects the original built but did not use), so a
-CPU retrain with the same seed reproduces the original's weights; GPU runs are not bitwise reproducible (no cuDNN determinism, as published).
+Training (Methods, "Network training" and "Model selection"), the same for every dataset, per outer fold (--fold) or on the full cohort:
+    DIVA: step 1 (lookup embeddings + CPRNN) keeps the epoch with the lowest training loss; the number of step-2 epochs is chosen by an inner
+        3-fold CV over the training participants and step 2 is refitted on all of them (optional step 2.5).
+    RNN: the number of epochs is chosen by an inner 3-fold CV and the model is refitted on all training participants.
+    --no_inner_cv True skips the inner CV and trains for --epochs (within-participant-split models, Fig. S1).
+Random numbers are drawn in the order of the code that trained the published models (including the initialisation of model objects it built
+but did not use), so a CPU retrain with the same seed reproduces their weights (exception: the synthetic full-cohort models, see
+experiments/synthetic/README.md); GPU runs are not bitwise reproducible (no cuDNN determinism, as published).
 
 Example: python experiments/train.py --seed 200 --fold 0 --dgp dezfouli --data_dir data/processed/dezfouli/fold0 \
              --run_dir runs/dezfouli/heldout_z8/diva/fold0/seed_200 --latent True --same_enc_dec True --continuous_encoder True \
@@ -36,8 +34,7 @@ import numpy as np, torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from diva.paths import DATA
 from diva.models import CPRNN, LookupEncoder, Step1Model, IDRNN, DIVA, RNN
-from diva.train import (train_step1, train_step1_legacy, step1_specificity, train_step2, inner_cv_step2, train_step2_5, train_rnn,
-                        inner_cv_rnn)
+from diva.train import train_step1, step1_specificity, train_step2, inner_cv_step2, train_step2_5, train_rnn, inner_cv_rnn
 
 __all__ = ["parser", "main"]
 
@@ -51,7 +48,7 @@ def parser():
     ap.add_argument("--latent", type=b, default=False, help="True: DIVA (steps 1, 2 [, 2.5]); False: RNN")
     ap.add_argument("--dgp", default=None, choices=[None, *HUMAN, "thalmann"], help="dezfouli, multitask (= thalmann) or omitted (synthetic)")
     ap.add_argument("--dataset_id", type=int, default=0, help="synthetic dataset id (default data directory only)")
-    ap.add_argument("--fold", type=int, default=None, help="outer fold (default data directory; synthetic: selects the inner-CV path)")
+    ap.add_argument("--fold", type=int, default=None, help="outer fold (selects the default data directory)")
     ap.add_argument("--data_dir", default=None)
     ap.add_argument("--run_dir", required=True, help="output directory, e.g. runs/dezfouli/heldout_z8/diva/fold0/seed_200 (experiments/README.md)")
     ap.add_argument("--z", type=int, default=1, help="d_z")
@@ -69,8 +66,7 @@ def parser():
     ap.add_argument("--task_emb_dim", type=int, default=0, help="task embedding size (multi-task data only)")
     ap.add_argument("--block_weight_mode", default="task0_zero", choices=["task0_zero", "uniform"],
                     help="multi-task step-2 NLL weights per block: uniform = every block equally; task0_zero = 2-armed blocks (task 0) weight 0")
-    ap.add_argument("--no_inner_cv", type=b, default=False, help="skip the inner CV and train --epochs (inner-CV path only)")
-    ap.add_argument("--inner_cv", type=b, default=None, help="force the inner-CV (True) or legacy (False) path; default as published")
+    ap.add_argument("--no_inner_cv", type=b, default=False, help="skip the inner CV and train --epochs")
     ap.add_argument("--hp_json", default=None, help="take HPs from a winner ('winner') or canonical spec ('hp') JSON; flags given explicitly win")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     return ap
@@ -93,10 +89,9 @@ def main(argv=None):
     if a.step1_epochs is None: a.step1_epochs = a.epochs
     if a.enc_hidden is None: a.enc_hidden = a.hidden
     human, dev = a.dgp in HUMAN, torch.device(a.device)
-    inner_cv = (human or a.fold is not None) if a.inner_cv is None else a.inner_cv
     data_dir, run_dir = a.data_dir or str(DATA / "processed" / _default_data(a)), a.run_dir
 
-    X, y, Xte, yte = _load(data_dir, "xin_train", dev), _load(data_dir, "c_train", dev).long(), _load(data_dir, "xin_test", dev), _load(data_dir, "c_test", dev)
+    X, y, Xte = _load(data_dir, "xin_train", dev), _load(data_dir, "c_train", dev).long(), _load(data_dir, "xin_test", dev)
     A = np.load(os.path.join(data_dir, "choice_one_hot_train.npy"), mmap_mode="r").shape[-1]
     enc_path = os.path.join(data_dir, "xin_enc_train.npy")
     Xenc = _load(data_dir, "xin_enc_train", dev) if human and os.path.exists(enc_path) and not a.same_enc_dec else X
@@ -113,7 +108,7 @@ def main(argv=None):
     ckpt_dir, loss_dir = os.path.join(run_dir, "checkpoints"), os.path.join(run_dir, "loss")
     reinit = a.dgp in HUMAN       # human data: the CPRNN restarts from z2h0(z) at every block
     cfg = {**vars(a), "data_dir": data_dir, "run_dir": run_dir, "step1_epochs": a.step1_epochs, "enc_hidden": a.enc_hidden, "z_dim": a.z, "A": A,
-           "in_dim": in_dim, "inner_cv": inner_cv,
+           "in_dim": in_dim,
            "model_config": {"in_dim": in_dim, "dec_in_dim": dec_in_dim, "enc_in_dim": enc_in_dim if human else in_dim, "z_dim": a.z, "hidden": a.hidden,
                             "enc_hidden": a.enc_hidden, "A": A, "n_participants_train": X.shape[0], "n_participants_test": Xte.shape[0],
                             "model_type": "IDRNN" if a.latent else "Vanilla", "task_emb_dim": task_emb_dim, "n_tasks": n_tasks,
@@ -125,11 +120,7 @@ def main(argv=None):
 
     if not a.latent:
         make = lambda: RNN(a.hidden, dec_in_dim, A, n_tasks=n_tasks, task_emb_dim=task_emb_dim).to(dev)
-        model = make()        # the original built (and seeded) this model also on the inner-CV path, where it stays unused
-        if task_ids is not None: model.set_task_ids(task_ids)
-        if not inner_cv:
-            y1h = torch.argmax(_load(data_dir, "choice_one_hot_train", dev), dim=-1)
-            train_rnn(model, X, y1h, a.epochs, checkpoint_dir=ckpt_dir, loss_dir=loss_dir, save_first=True); return
+        make()                # never trained, but the original code built it here: its initialisation is part of the seeded random stream
         def make_t():
             m = make()
             if task_ids is not None: m.set_task_ids(task_ids)
@@ -150,20 +141,15 @@ def main(argv=None):
         z = torch.from_numpy(np.load(os.path.join(a.step1_from, "step1_z_lookup.npy"))).float().to(dev)
         assert torch.allclose(z, step1.encoder.embed.weight.detach(), atol=1e-5), "step-1 lookup file and checkpoint disagree"
     else:
-        if inner_cv: train_step1(step1, ids, X, y, a.step1_epochs)
-        else:
-            y1h, yte1h = torch.argmax(_load(data_dir, "choice_one_hot_train", dev), dim=-1), torch.argmax(_load(data_dir, "choice_one_hot_test", dev), dim=-1)
-            train_step1_legacy(step1, ids, X, y1h, torch.arange(Xte.shape[0], device=dev), Xte, yte1h, _load(data_dir, "pA_train", dev), _load(data_dir, "pA_test", dev),
-                               a.step1_epochs)
+        train_step1(step1, ids, X, y, a.step1_epochs)
         with torch.no_grad(): z = step1.encoder(ids)
     spec, matched, mismatched = step1_specificity(step1, ids, X, y, z, a.seed)
     cfg.update(step1_specificity=spec, step1_matched_nll=matched, step1_mismatched_nll=mismatched); dump()
     np.save(os.path.join(run_dir, "step1_z_lookup.npy"), z.detach().cpu().numpy())
 
     # ---- step 2 ----
-    # Built here because the original did, although only the legacy path trains it: its initialisation is part of the seeded random stream.
-    encoder = IDRNN(enc_in_dim, a.z, hid=a.enc_hidden, n_tasks=n_tasks, task_emb_dim=task_emb_dim, continuous_encoder=a.continuous_encoder,
-                    pack_padding=a.pack_padding)
+    # Never trained, but the original code built it here: its initialisation is part of the seeded random stream.
+    IDRNN(enc_in_dim, a.z, hid=a.enc_hidden, n_tasks=n_tasks, task_emb_dim=task_emb_dim, continuous_encoder=a.continuous_encoder, pack_padding=a.pack_padding)
     decoder = copy.deepcopy(step1.decoder)
     torch.save(step1.state_dict(), os.path.join(run_dir, "frozen_decoder", "policy_model.pt"))
     for p in decoder.parameters(): p.requires_grad = False
@@ -178,11 +164,6 @@ def main(argv=None):
         return m.to(dev)
     four = lambda t: t.unsqueeze(1) if X.dim() == 3 else t
     xenc, blocks, y4 = four(Xenc), four(X), four(y)
-
-    if not inner_cv:
-        model = DIVA(encoder, decoder, task_emb, reinit_decoder_per_block=reinit).to(dev)
-        if task_ids is not None: model.set_task_ids(task_ids)
-        train_step2(model, xenc, xenc, y4, z, a.epochs, a.lmbd, checkpoint_dir=ckpt_dir, loss_dir=loss_dir, save_first=True); return
 
     if a.no_inner_cv: n_ep = cfg["cv_selected_epoch"] = a.epochs; cfg["no_inner_cv"] = True
     else:

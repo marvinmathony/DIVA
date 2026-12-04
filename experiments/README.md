@@ -21,7 +21,7 @@ All outputs live under `runs/` (`diva.paths.RUNS`, override with `$DIVA_RUNS`; n
 |---|---|---|---|---|
 | `synthetic/dataset{ID}/heldout_z1/diva/fold{F}/seed_S` | per-fold DIVA, 30 seeds, ID 100-109 and the original cohort 0-17 | synthetic §2 | Fig. 2a/b, S3a | `evaluate.py synthetic_fold`; `analysis/synthetic/heldout_nll.py` (CPRNN), `analysis/amortisation.py synthetic_training` |
 | `synthetic/dataset{ID}/heldout/rnn/fold{F}/seed_S` | per-fold RNN, 30 seeds | synthetic §2 | Fig. 2a/b, S3a | `evaluate.py synthetic_fold` |
-| `synthetic/dataset{ID}/full_z1/diva/seed_S` | canonical full-cohort DIVA (legacy trainers), 30 seeds | synthetic §3 | Fig. 2c-e, S3b, S9a-c, S10a | `models/synthetic` (picked seed) -> `analysis/synthetic/{canonical,environment_decoding,generative}.py`; `analysis/dz_ablation.py`, `analysis/amortisation.py synthetic_pools` |
+| `synthetic/dataset{ID}/full_z1/diva/seed_S` | canonical full-cohort DIVA, 30 seeds | synthetic §3 | Fig. 2c-e, S3b, S9a-c, S10a | `models/synthetic` (picked seed) -> `analysis/synthetic/{canonical,environment_decoding,generative}.py`; `analysis/dz_ablation.py`, `analysis/amortisation.py synthetic_pools` |
 | `synthetic/dataset{ID}/full/rnn/seed_S` | canonical full-cohort RNN, 30 seeds | synthetic §3 | Fig. 2d, S9, S10a | `models/synthetic`; `analysis/dz_ablation.py` |
 | `synthetic/dataset{ID}/full_z{k}/diva/seed_S` | d_z ablation, k = 2, 3, 5, 8, 10 seeds | synthetic §4 | S3b, S9a-c, S10a | `analysis/dz_ablation.py`, `analysis/amortisation.py synthetic_pools` |
 | `synthetic/dataset{ID}/n100_z{k}/diva/seed_S` | 100-agent subsample, k = 1, 3, seeds 200-600 | synthetic §5 | S3c | `analysis/amortisation.py synthetic_pools` |

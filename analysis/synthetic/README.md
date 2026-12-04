@@ -17,7 +17,7 @@ and takes `--out` (and `--runs`, `--data`, `--models` where relevant) to write e
 | `amortisation/training_agents_alpha_r2.csv` | `python analysis/amortisation.py synthetic_training --n_jobs 8` | CPU, 5 min on 8 cores | per-fold runs and evaluations of datasets 100-109 and 0-17 |
 | `amortisation/{dz,n100,curve}.csv` | `python analysis/amortisation.py synthetic_pools --n_jobs 8` | CPU, 4 min on 8 cores | d_z pools `R/synthetic/dataset{D}/full_z{1,2,3,5,8}/diva`, N = 100 pools `R/synthetic/dataset{D}/n100_z{1,3}/diva` (seeds 200-600) |
 
-The canonical models are read from `models/synthetic/` (the published ones, see `models/README_synthetic.md`). To use retrained models, copy the
+The canonical models are read from `models/synthetic/` (the published ones, see `models/README.md`). To use retrained models, copy the
 picked run of each dataset (`experiments/select_hp.py pick`) to `<dir>/dataset{D}/{diva,rnn}` and pass `--models <dir>`; the d_z = 1 pool of
 `synthetic_pools` is the canonical training pool itself (`R/synthetic/dataset{D}/full_z1/diva`).
 

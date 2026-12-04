@@ -58,11 +58,13 @@ python experiments/train.py --seed S --dataset_id ID --data_dir $D/dataset$ID --
     --latent False --epochs 3000 --hp_json $H/canonical/dataset$ID/rnn_spec.json
 python experiments/select_hp.py pick --runs_dir $R/synthetic/dataset$ID/full_z1/diva --out $H/canonical/dataset$ID/diva_choice.json
 ```
-Without `--fold` these runs use the original **legacy trainers** (as published): step 1 keeps the state selected on ground truth (KL to the generative
-policy of the training agents and choice accuracy on the separately simulated test agents; `diva.train.train_step1_legacy`), step 2 and the RNN
-train for `--epochs` and the evaluated checkpoint is the last one (`checkpoints/epoch3000.pt`, saved together with epoch 1 and every 100 epochs).
-Add `--inner_cv True` to train them with the inner-CV path used for every other model instead (step 1 selected on training loss).
-The models shipped in `models/synthetic/` are the picked seeds of these pools.
+These runs train exactly like every other model (Methods): step 1 keeps the epoch with the lowest training loss, the number of step-2 (and RNN)
+epochs is chosen by an inner 3-fold CV over the 200 agents, and `select_hp.py pick` keeps the seed with the lowest inner-validation loss.
+
+The models shipped in `models/synthetic/` (and the results computed from them: Figs. 2c-e, S3b/c, S9a-c, S10a) were trained with an earlier
+version of this code, in which step 1 kept the epoch whose choice probabilities were closest to those of the generating Q-learner, step 2 and the
+RNN trained for a fixed 3,000 epochs, and the seed was picked by training loss. Retraining with the code here gives slightly different values
+(e.g. |r| between the latent and the learning rate in Fig. 2c of 0.81 instead of 0.84 across the ten datasets) and the same conclusions.
 
 ## 4. d_z ablation (S3b, S9a-c, S10a): `$R/synthetic/dataset$ID/full_z$k/diva/seed_$S`, k in {2, 3, 5, 8}, seeds `FINAL_SEEDS[:10]`
 The canonical DIVA command of §3 with `--z k` and `--run_dir $R/synthetic/dataset$ID/full_z$k/diva/seed_$S` (k = 1 is the canonical pool).

@@ -8,7 +8,7 @@ import os
 import numpy as np, torch, torch.nn.functional as F
 from sklearn.model_selection import KFold
 
-__all__ = ["policy_nll", "distillation_nll", "step2_loss", "kl_bernoulli", "train_step1", "train_step1_legacy", "step1_specificity",
+__all__ = ["policy_nll", "distillation_nll", "step2_loss", "train_step1", "step1_specificity",
            "train_step2", "inner_cv_step2", "train_step2_5", "train_rnn", "inner_cv_rnn"]
 
 
@@ -47,19 +47,13 @@ def step2_loss(lmbd, mu, logvar, z_target, policy_loss):
     return lmbd * distillation_nll(mu, logvar, z_target) + (1 - lmbd) * policy_loss
 
 
-def kl_bernoulli(p_true, p_pred):
-    """Mean KL divergence between Bernoulli choice probabilities [compute_kl_divergence_bernoulli] (legacy step 1 only)."""
-    eps = 1e-10
-    return (p_true * ((p_true + eps) / (p_pred + eps)).log() + (1 - p_true) * ((1 - p_true + eps) / (1 - p_pred + eps)).log()).mean().item()
-
-
 def _clone(model): return {k: v.detach().clone() for k, v in model.state_dict().items()}
 
 
 def train_step1(model, ids, X, y, epochs, lr=1e-3, weight_decay=1e-4):
     """Step 1 [train_latentrnn_noblocks_palminteri]: lookup embeddings and CPRNN trained jointly on the choice cross-entropy.
 
-    Used by every inner-CV / human-data run. Selection: the epoch with the lowest training loss; the loss of an epoch is computed before its
+    Used for every model. Selection: the epoch with the lowest training loss; the loss of an epoch is computed before its
     update and the state kept is the one after it (first epoch on ties). (The original also supports a validation set; no published run had one.)
 
     Args:
@@ -81,43 +75,6 @@ def train_step1(model, ids, X, y, epochs, lr=1e-3, weight_decay=1e-4):
         if losses[-1] < best: best, best_epoch, best_state = losses[-1], ep, _clone(model)
     model.load_state_dict(best_state); model.eval()
     return losses, best_epoch
-
-
-def train_step1_legacy(model, ids, X, y, ids_test, X_test, y_test, p_train, p_test, epochs, lr=1e-3, weight_decay=1e-4):
-    """Legacy step 1 [train_latentrnn_noblocks] of the published synthetic full-cohort ("canonical") models (Fig. 2c-e).
-
-    Selects on ground truth. Same optimisation as train_step1, but the state restored at the end is the one stored last by either rule:
-      (a) the KL divergence between the generative policy's p(arm 0) of the training agents (p_train) and the model's (logits of the epoch,
-          before its update) reaches a new minimum -> store the post-update state;
-      (b) the choice accuracy on the separately simulated test agents (post-update forward pass; test agent i is decoded with the TRAINING
-          embedding z_i, since ids_test index the training table) exceeds its running maximum -> store the post-update state.
-    The original additionally logged RSA correlations with the true parameters to wandb (no influence on training; dropped here).
-
-    Args:
-        model (Step1Model): model to train in place.
-        ids, ids_test (torch.Tensor): participant indices (batch,), (batch_test,).
-        X, X_test (torch.Tensor): inputs (batch, trial, in_dim), (batch_test, trial, in_dim).
-        y, y_test (torch.Tensor): choices (batch, trial), (batch_test, trial).
-        p_train, p_test (torch.Tensor): generative probability of arm 0 (batch, trial), (batch_test, trial).
-        epochs (int): number of epochs.
-    Returns:
-        tuple: training losses (list of float) and the epoch whose state is restored (int).
-    """
-    opt = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
-    losses, best_kl, best_acc, best_state, restored = [], float('inf'), 0, None, None
-    for ep in range(1, epochs + 1):
-        model.train(); opt.zero_grad()
-        logits, _ = model(ids, X)
-        loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1), reduction='mean')
-        loss.backward(); opt.step(); losses.append(loss.item())
-        model.eval()
-        with torch.no_grad():
-            kl = kl_bernoulli(p_train, F.softmax(logits, dim=-1)[:, :, 0])
-            if kl < best_kl: best_kl, best_state, restored = kl, _clone(model), ep
-            acc_test = (model(ids_test, X_test)[0].reshape(-1, logits.size(-1)).argmax(dim=-1) == y_test.reshape(-1).long()).float().mean().item()
-        if acc_test > best_acc: best_acc, best_state, restored = acc_test, _clone(model), ep
-    model.load_state_dict(best_state); model.eval()
-    return losses, restored
 
 
 @torch.no_grad()
@@ -154,7 +111,7 @@ def _save(state, d, ep): torch.save(state, os.path.join(d, f"epoch{ep:04d}.pt"))
 
 
 def train_step2(model, xenc, blocks, y, z_target, epochs, lmbd, block_weights=None, val=None, lr=1e-3,
-                checkpoint_dir=None, loss_dir=None, save_first=False):
+                checkpoint_dir=None, loss_dir=None):
     """Step 2 [train_latentrnn_IDRNN_palminteri]: train the IDRNN encoder against the frozen step-1 CPRNN.
 
     Every epoch draws a prefix length L ~ U{5, ..., T} (numpy global RNG) and trains on the first L trials of every block, so that the encoder
@@ -169,8 +126,7 @@ def train_step2(model, xenc, blocks, y, z_target, epochs, lmbd, block_weights=No
         lmbd (float): weight of the distillation term.
         block_weights (torch.Tensor, optional): (block,), see policy_nll.
         val (tuple, optional): (xenc, blocks, y, z_target) of held-out participants, scored after every update on the same prefix.
-        checkpoint_dir, loss_dir (str, optional): save state / training loss every 100 epochs (and after epoch 1 if save_first, as the legacy
-            synthetic trainer did).
+        checkpoint_dir, loss_dir (str, optional): save state / training loss every 100 epochs.
     Returns:
         dict: 'train_loss' (epochs,), and with val: 'val_loss' (objective), 'val_nll' (flat choice NLL), 'val_z_std' (std of mu over participants,
         averaged over z dims), each (epochs,).
@@ -190,7 +146,7 @@ def train_step2(model, xenc, blocks, y, z_target, epochs, lmbd, block_weights=No
                 out["val_loss"].append(step2_loss(lmbd, vmu, vlv, zv, policy_nll(vl, yv[:, :, :L], block_weights)).item())
                 out["val_nll"].append(F.cross_entropy(vl.reshape(-1, vl.shape[-1]), yv[:, :, :L].reshape(-1).long(), reduction='mean').item())
                 out["val_z_std"].append(vmu.std(dim=0).mean().item())
-        if ep % 100 == 0 or (save_first and ep == 1):
+        if ep % 100 == 0:
             if checkpoint_dir is not None: _save(model.state_dict(), checkpoint_dir, ep)
             if loss_dir is not None: np.save(os.path.join(loss_dir, f"epoch_{ep:04d}.npy"), np.array(loss.item()))
     model.eval()
@@ -240,11 +196,10 @@ def train_step2_5(model, xenc, blocks, y, epochs, lr=5e-4, weight_decay=1e-4, bl
     return np.array(losses)
 
 
-def train_rnn(model, X, y, epochs, val=None, lr=1e-3, weight_decay=1e-4, checkpoint_dir=None, loss_dir=None, save_first=False):
-    """RNN baseline [train_ablated_noblocks_palminteri; train_ablated_noblocks]: choice cross-entropy, Adam with weight decay 1e-4.
+def train_rnn(model, X, y, epochs, val=None, lr=1e-3, weight_decay=1e-4, checkpoint_dir=None, loss_dir=None):
+    """RNN baseline [train_ablated_noblocks_palminteri]: choice cross-entropy, Adam with weight decay 1e-4.
 
-    The model keeps its last-epoch state (the final fit after the inner CV; the legacy synthetic trainer also saved per-epoch checkpoints from
-    which the last one is read).
+    The model keeps its last-epoch state (the final fit after the inner CV).
 
     Args:
         model (RNN): model to train in place.
@@ -252,7 +207,7 @@ def train_rnn(model, X, y, epochs, val=None, lr=1e-3, weight_decay=1e-4, checkpo
         y (torch.Tensor): choices (batch, [block,] trial), -100 = padding.
         epochs (int): number of epochs.
         val (tuple, optional): (X, y) of held-out participants, scored after every update.
-        checkpoint_dir, loss_dir, save_first: as train_step2.
+        checkpoint_dir, loss_dir: as train_step2.
     Returns:
         dict: 'train_loss' (epochs,) and with val 'val_loss' (epochs,).
     """
@@ -267,7 +222,7 @@ def train_rnn(model, X, y, epochs, val=None, lr=1e-3, weight_decay=1e-4, checkpo
             model.eval()
             with torch.no_grad():
                 vl = model(val[0])[0]; out["val_loss"].append(F.cross_entropy(vl.view(-1, vl.size(-1)), val[1].reshape(-1).long()).item())
-        if ep % 100 == 0 or (save_first and ep == 1):
+        if ep % 100 == 0:
             if checkpoint_dir is not None: _save(model.state_dict(), checkpoint_dir, ep)
             if loss_dir is not None: np.save(os.path.join(loss_dir, f"epoch_{ep:04d}.npy"), np.array(loss.item()))
     model.eval()

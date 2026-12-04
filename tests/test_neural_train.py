@@ -1,11 +1,13 @@
 """Training equivalence with the original code (CPU, fixed seeds).
 
-unit/original_outputs.pt  per-epoch losses / validation curves / final weights of every original trainer (step 1, legacy step 1, step 2 with and
-                          without validation, step-2 inner CV, step 2.5, RNN with validation / final fit / inner CV, legacy RNN, legacy step 2)
-train_runs/<name>/        complete runs of the original run_Q_model.py on tiny data subsets (train_data/<family>/): synthetic per-fold, no-inner-CV
-                          and legacy full-cohort; Dezfouli continuous, pack_padding + step1_from + step 2.5, per-block; multi-task with task
-                          embedding (uniform and task0_zero block weights, packed and continuous encoder); RNN for every family.
+unit/original_outputs.pt  per-epoch losses / validation curves / final weights of the original trainers (step 1, step 2 with and without
+                          validation, step-2 inner CV, step 2.5, RNN with validation / final fit / inner CV)
+train_runs/<name>/        complete runs of the original run_Q_model.py on tiny data subsets (train_data/<family>/): synthetic per-fold and
+                          no-inner-CV; Dezfouli continuous, pack_padding + step1_from + step 2.5, per-block; multi-task with task embedding
+                          (uniform and task0_zero block weights, packed and continuous encoder); RNN for every family.
                           experiments/train.py must reproduce config values, step-1 embeddings and model, and every checkpoint.
+                          Full-cohort runs (no --fold) use the same code: test_full_cohort_same_as_fold reruns the synthetic per-fold
+                          references without --fold and requires identical results.
 
 The references were written by running the original code (modelsandtraining.py, run_Q_model.py and the original evaluation scripts; not part of
 this repository) on CPU. Tolerance: DIVA_TEST_ATOL / DIVA_TEST_ATOL_TRAIN (max absolute and relative difference). With 0 the comparison is
@@ -18,7 +20,7 @@ import copy, json, os, subprocess, sys, tempfile
 import numpy as np, torch
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
 from diva.models import CPRNN, LookupEncoder, Step1Model, IDRNN, DIVA, RNN, make_task_embedding
-from diva.train import train_step1, train_step1_legacy, train_step2, inner_cv_step2, train_step2_5, train_rnn, inner_cv_rnn
+from diva.train import train_step1, train_step2, inner_cv_step2, train_step2_5, train_rnn, inner_cv_rnn
 
 # max abs AND relative difference; 0 = bitwise (holds on the machine that generated the references), across CPU types float32 kernels differ
 # in the last bits
@@ -56,13 +58,6 @@ def test_step1():
     losses, best = train_step1(s, torch.arange(5), X, Y, 40)
     same(losses, T["step1"]["losses"]); assert best == T["step1"]["best_epoch"]; same(s.state_dict(), T["step1"]["state"])
     with torch.no_grad(): same(s.encoder(torch.arange(5)), T["step1"]["z"])
-
-
-def test_step1_legacy():
-    Xs, ys, Xt, yt, pA, pAt = T["step1_legacy"]["data"]
-    s = Step1Model(LookupEncoder(8, 1), CPRNN(4, 1, 5, 2)); s.load_state_dict(T["step1_legacy"]["init"])
-    losses, _ = train_step1_legacy(s, torch.arange(8), Xs, ys, torch.arange(5), Xt, yt, pA, pAt, 60)
-    same(losses, T["step1_legacy"]["losses"]); same(s.state_dict(), T["step1_legacy"]["state"])
 
 
 def test_step2_validation_curves():
@@ -111,22 +106,6 @@ def test_rnn():
     cv = inner_cv_rnn(rnn_mt, X, Y, 25); assert cv["selected_epoch"] == int(T["rnn_cv"]["selected_epoch"]); same(cv["val_loss"], T["rnn_cv"]["mean_val_elbos"])
 
 
-def test_legacy_rnn_and_step2():
-    Xs, ys, Xt, yt, pA, pAt = T["step1_legacy"]["data"]
-    r = RNN(5, 4, 2); r.load_state_dict(T["rnn_legacy"]["init"])
-    with tempfile.TemporaryDirectory() as cd, tempfile.TemporaryDirectory() as ld:
-        train_rnn(r, Xs, ys, 100, checkpoint_dir=cd, loss_dir=ld, save_first=True)
-        for ep in (1, 100):
-            same(torch.load(f"{cd}/epoch{ep:04d}.pt"), T["rnn_legacy"][f"ckpt{ep}"]); same(float(np.load(f"{ld}/epoch_{ep:04d}.npy")), T["rnn_legacy"][f"loss{ep}"])
-    dec = CPRNN(4, 1, 5, 2)
-    for p in dec.parameters(): p.requires_grad = False
-    m = DIVA(IDRNN(4, 1, 5), dec); m.load_state_dict(T["step2_legacy"]["init"]); np.random.seed(42)
-    with tempfile.TemporaryDirectory() as cd, tempfile.TemporaryDirectory() as ld:
-        train_step2(m, Xs.unsqueeze(1), Xs.unsqueeze(1), ys.unsqueeze(1), T["step2_legacy"]["z"], 100, 0.2, checkpoint_dir=cd, loss_dir=ld, save_first=True)
-        for ep in (1, 100):
-            same(torch.load(f"{cd}/epoch{ep:04d}.pt"), T["step2_legacy"][f"ckpt{ep}"]); same(float(np.load(f"{ld}/epoch_{ep:04d}.npy")), T["step2_legacy"][f"loss{ep}"])
-
-
 RUNS = sorted(p.name for p in (REF / "train_runs").iterdir()) if (REF / "train_runs").exists() else []
 CFG_KEYS = ["cv_selected_epoch", "cv_val_loss", "cv_val_nll", "cv_z_std_final", "step1_specificity", "step1_matched_nll", "step1_mismatched_nll",
             "step2_5_final_nll", "no_inner_cv"]
@@ -138,9 +117,16 @@ def test_cli_end_to_end():
         with tempfile.TemporaryDirectory() as d: cli_case(name, Path(d))
 
 
-def cli_case(name, tmp_path):
+def test_full_cohort_same_as_fold():
+    """--fold only selects the default data directory: on the same data a full-cohort run trains exactly as a per-fold run."""
+    for name in ("syn_fold_diva", "syn_fold_rnn"):
+        with tempfile.TemporaryDirectory() as d: cli_case(name, Path(d), drop_fold=True)
+
+
+def cli_case(name, tmp_path, drop_fold=False):
     ref = REF / "train_runs" / name; cmd = json.load(open(ref / "cmd.json"))
     args = [str(REF / "train_runs" / a[1:]) if a.startswith("@") else a for a in cmd["args"]]
+    if drop_fold: i = args.index("--fold"); args = args[:i] + args[i + 2:]
     r = subprocess.run([sys.executable, str(ROOT / "experiments" / "train.py"), *args, "--data_dir", str(REF / "train_data" / cmd["family"]),
                         "--run_dir", str(tmp_path), "--device", "cpu"], capture_output=True, text=True, env={**os.environ, "CUDA_VISIBLE_DEVICES": ""})
     assert r.returncode == 0, r.stderr[-3000:]
