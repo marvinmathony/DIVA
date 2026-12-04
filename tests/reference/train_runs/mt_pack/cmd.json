@@ -1,0 +1,31 @@
+{
+ "family": "multitask",
+ "args": [
+  "--seed",
+  "7",
+  "--hidden",
+  "4",
+  "--dgp",
+  "thalmann",
+  "--latent",
+  "True",
+  "--task_emb_dim",
+  "4",
+  "--same_enc_dec",
+  "False",
+  "--continuous_encoder",
+  "True",
+  "--pack_padding",
+  "True",
+  "--block_weight_mode",
+  "uniform",
+  "--lmbd",
+  "0.2",
+  "--z",
+  "3",
+  "--step1_epochs",
+  "25",
+  "--epochs",
+  "110"
+ ]
+}

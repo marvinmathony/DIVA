@@ -1,0 +1,10 @@
+task,fold,tau_star,source
+t0,0,1.0,LOFO over the pack_padding tau sweep (fixpad_nll_eval.py)
+t0,1,0.7,LOFO over the pack_padding tau sweep (fixpad_nll_eval.py)
+t0,2,0.7,LOFO over the pack_padding tau sweep (fixpad_nll_eval.py)
+t1,0,0.7,hard-coded in build_pertask_tau_tree.py (LOFO over seeds 200/300/400 of diag_pertask_temperature.py)
+t1,1,1.0,hard-coded in build_pertask_tau_tree.py (LOFO over seeds 200/300/400 of diag_pertask_temperature.py)
+t1,2,0.7,hard-coded in build_pertask_tau_tree.py (LOFO over seeds 200/300/400 of diag_pertask_temperature.py)
+t2,0,0.5,LOFO over the pack_padding tau sweep (fixpad_nll_eval.py)
+t2,1,0.5,LOFO over the pack_padding tau sweep (fixpad_nll_eval.py)
+t2,2,0.7,LOFO over the pack_padding tau sweep (fixpad_nll_eval.py)

@@ -1,0 +1,44 @@
+id,section,figure,comparison,n,statistic,p,ci,bf10
+S3-001,"Fig. 2, simulated data",2a,DIVA - CPRNN,10,t(9) = -33.89,<0.001,"[-3.53, -3.09]",6.1e7
+S3-002,"Fig. 2, simulated data",2a,DIVA - RNN,10,t(9) = 1.77,0.110,"[-0.04, 0.31]",0.99
+S3-003,"Fig. 2, simulated data",2a,best (FQ) hier. - DIVA,10,t(9) = -26.42,<0.001,"[-1.29, -1.09]",8.6e6
+S3-004,"Fig. 2, simulated data",2a,simplified (Q) hier. - simplified (Q) CP,10,t(9) = -26.87,<0.001,"[-3.92, -3.31]",9.8e6
+S3-005,"Fig. 2, simulated data",2a,best (FQ) hier. - best (FQ) CP,10,t(9) = -29.66,<0.001,"[-2.04, -1.75]",2.1e7
+S3-006,"Fig. 2, simulated data",2b,"α-decoding R^2, DIVA - RNN",10,t(9) = 5.79,<0.001,"[0.11, 0.25]",125
+S3-007,"Fig. 2, simulated data",2c,"r(z, α), each of the ten datasets",200,|r| = 0.77–0.87,<0.001,–,≥ 2.7e37
+S3-008,"Fig. 2, simulated data",2d,"environment decoding, DIVA z - RNN",10,t(9) = -0.55,0.598,"[-0.03, 0.02]",0.35
+S3-009,"Fig. 2, simulated data",2d,"environment decoding, CPRNN h - DIVA z",10,t(9) = 3.94,0.003,"[0.08, 0.28]",14.9
+S3-010,"Fig. 2, simulated data",2e,"r(α, regret), observed",200,r = -0.04,0.60,–,0.10
+S3-011,"Fig. 2, simulated data",2e,"r(α, regret), env. + noise",200,r = -0.43,<0.001,–,4.6e7
+S3-012,"Fig. 3, Dezfouli et al. data",3a,DIVA - CPRNN (d_z = 8),101,t(100) = -12.20,<0.001,"[-0.078, -0.056]",2.9e18
+S3-013,"Fig. 3, Dezfouli et al. data",3a,RNN - DIVA,101,t(100) = -8.09,<0.001,"[-0.050, -0.030]",5.4e9
+S3-014,"Fig. 3, Dezfouli et al. data",3a,DIVA - best hier.,101,t(100) = -3.48,<0.001,"[-0.056, -0.015]",29.0
+S3-015,"Fig. 3, Dezfouli et al. data",3a,RNN - best hier.,101,t(100) = -7.50,<0.001,"[-0.095, -0.055]",3.3e8
+S3-016,"Fig. 3, Dezfouli et al. data",3a,best hier. - best CP,101,t(100) = -6.17,<0.001,"[-0.223, -0.115]",7.5e5
+S3-017,"Fig. 3, Dezfouli et al. data",3a,simplified hier. - simplified CP,101,t(100) = -2.30,0.023,"[-0.004, -0.000]",1.36
+S3-018,"Fig. 3, Dezfouli et al. data",3b,"macro-AUC, DIVA z (d_z = 8, 100 seeds; 1,000 training-set resamples; chance 0.5)",101,AUC = 0.647 ± 0.022,–,"[0.595, 0.678]",–
+S3-019,"Fig. 3, Dezfouli et al. data",3b,"macro-AUC, RNN h (PC-8, 100 seeds; 1,000 training-set resamples; chance 0.5)",101,AUC = 0.586 ± 0.024,–,"[0.532, 0.620]",–
+S3-020,"Fig. 3, Dezfouli et al. data",3b,"ΔAUC, DIVA - RNN h (paired resamples)",101,Δ = 0.061 ± 0.026; P(Δ>0) = 0.99,–,"[0.010, 0.113]",–
+S3-021,"Fig. 3, Dezfouli et al. data",3b,"ΔAUC depression (one-vs-rest), DIVA - RNN h (paired resamples; 0.580 ± 0.041 vs. 0.423 ± 0.061)",101,Δ = 0.157 ± 0.065; P(Δ>0) = 0.995,–,"[0.042, 0.299]",–
+S3-022,"Fig. 3, Dezfouli et al. data",3c,"η^2 diagnosis \to perseverance, observed",101,"η^2 = 0.131, F(2, 98) = 7.40",0.001,–,12.1
+S3-023,"Fig. 3, Dezfouli et al. data",3c,"same, env. + noise (d_z = 8, canonical model)",101,"η^2 = 0.138, F(2, 98) = 7.85",0.0007,–,18.0
+S3-024,"Fig. 4, multi-task data",4a,DIVA - CPRNN,238,t(237) = -13.79,<0.001,"[-0.035, -0.026]",7.7e28
+S3-025,"Fig. 4, multi-task data",4a,DIVA - best CP,238,t(237) = -30.29,<0.001,"[-0.102, -0.089]",5.8e79
+S3-026,"Fig. 4, multi-task data",4a,DIVA - simplified CP,238,t(237) = -30.45,<0.001,"[-0.144, -0.127]",1.5e80
+S3-027,"Fig. 4, multi-task data",4a,RNN - DIVA,238,t(237) = -17.22,<0.001,"[-0.030, -0.024]",1.8e40
+S3-028,"Fig. 4, multi-task data",4a,DIVA - best hier.,238,t(237) = -14.38,<0.001,"[-0.058, -0.044]",6.9e30
+S3-029,"Fig. 4, multi-task data",4a,RNN - best hier.,238,t(237) = -19.65,<0.001,"[-0.086, -0.070]",1.6e48
+S3-030,"Fig. 4, multi-task data",4a,best hier. - best CP,238,t(237) = -15.02,<0.001,"[-0.050, -0.039]",9.4e32
+S3-031,"Fig. 4, multi-task data",4a,simplified hier. - simplified CP,238,t(237) = -12.80,<0.001,"[-0.035, -0.026]",4.5e25
+S3-032,"Fig. 4, multi-task data",4b,"LOO R^2 working memory (composite), DIVA",175,R^2 = 0.119 ± 0.020,≤ 0.0001,–,9.4e3
+S3-033,"Fig. 4, multi-task data",4b,"LOO R^2 working memory (composite), RNN",175,R^2 = 0.026 ± 0.018,0.017,–,2.0
+S3-034,"Fig. 4, multi-task data",4b,"LOO R^2 symmetry span, DIVA",175,R^2 = 0.117 ± 0.018,≤ 0.0001,–,7.6e3
+S3-035,"Fig. 4, multi-task data",4b,"LOO R^2 updating, DIVA",175,R^2 = 0.117 ± 0.023,≤ 0.0001,–,8.3e3
+S3-036,"Fig. 4, multi-task data",4c,"r(PC1, working memory composite)",177,r = -0.38,<0.001,–,7.0e4
+S3-037,"Fig. 4, multi-task data",4c,"r(PC1, symmetry span)",177,r = -0.36,<0.001,–,1.9e4
+S3-038,"Fig. 4, multi-task data",4c,"r(PC1, updating)",177,r = -0.40,<0.001,–,2.2e5
+S3-039,"Fig. 4, multi-task data",4d,"r(PC1, switch rate)",238,r = 0.51,<0.001,–,1.2e14
+S3-040,"Fig. 4, multi-task data",4f,"r(2-armed regret, horizon regret), observed (± s.d. of a subject bootstrap, B = 2,000)",236,r = 0.41 ± 0.06,<0.001,"[0.29, 0.51]",1.0e8
+S3-041,"Fig. 4, multi-task data",4f,"same, DIVA, env. + noise",238,r = 0.32 ± 0.07,<0.001,"[0.17, 0.45]",3.3e4
+S3-042,"Fig. 4, multi-task data",4f,observed - env. + noise (difference of correlations; paired t on z-score products),236,t(235) = 1.21,0.227,"[-0.05, 0.22]",0.15
+S3-043,"Fig. 4, multi-task data",4f,"Δ r, observed - env. + noise (paired subject bootstrap, B = 2,000)",236,Δ r = 0.09 ± 0.06; P(Δ r > 0) = 0.92,–,"[-0.04, 0.22]",–

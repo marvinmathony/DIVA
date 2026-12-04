@@ -1,0 +1,9 @@
+{
+  "winner": {
+    "hidden": 15,
+    "z": 1
+  },
+  "cv_val_loss": 0.4470772445201874,
+  "n_candidates": 3,
+  "cfg": "hidden15"
+}

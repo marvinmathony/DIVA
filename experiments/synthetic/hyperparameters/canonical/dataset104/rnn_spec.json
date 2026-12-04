@@ -1,0 +1,54 @@
+{
+  "dgp": "synthetic",
+  "arch": "vanilla",
+  "dataset_id": 104,
+  "hypothesis_z": null,
+  "hp": {
+    "hidden": 10
+  },
+  "hp_tag": "hidden10",
+  "selection_reason": "mode (wins 2/3 folds)",
+  "per_fold_winner_tags": [
+    "hidden10",
+    "hidden10",
+    "hidden5"
+  ],
+  "per_fold_winner_cv_val_loss": [
+    0.5181230306625366,
+    0.5125886599222819,
+    0.5261920690536499
+  ],
+  "seeds": [
+    200,
+    300,
+    400,
+    500,
+    600,
+    999,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    408,
+    409,
+    410,
+    411,
+    412,
+    413,
+    414,
+    415,
+    416,
+    417,
+    418,
+    419
+  ],
+  "canonical_runs_dir": "final_plots/synthetic/dataset104/canonical/vanilla/runs"
+}

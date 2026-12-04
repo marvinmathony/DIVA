@@ -1,0 +1,23 @@
+{
+ "family": "dezfouli",
+ "args": [
+  "--seed",
+  "7",
+  "--hidden",
+  "4",
+  "--dgp",
+  "dezfouli",
+  "--latent",
+  "True",
+  "--same_enc_dec",
+  "True",
+  "--lmbd",
+  "0.2",
+  "--z",
+  "2",
+  "--step1_epochs",
+  "25",
+  "--epochs",
+  "110"
+ ]
+}

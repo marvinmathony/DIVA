@@ -1,86 +1,113 @@
 # DIVA: Disentangled Individual Variation Architecture
 
-Code for the paper's three result sections (simulated bandit data, the Dezfouli et al. 2019 clinical
-dataset, and the three-task dataset of Witte et al.). This branch contains **only the scripts and
-notebooks behind the figures and numbers reported in the paper**. No data, checkpoints, latents.
+Code, derived data and trained models for
 
-Code names predate the paper's terminology: `idrnn` = DIVA, `vanilla` = unconstrained RNN,
-`cp_rnn` = DIVA with its latent zeroed (CPRNN). Display labels are mapped at plot time in
-`nature_plot_style.py`.
+> M. Mathony, A. Modirshanechi & E. Schulz. *Unsupervised Discovery of Individual Differences with Neural Networks.*
 
-## Layout
+DIVA splits a recurrent model of behaviour into two networks: **CPRNN**, a decision policy shared by all participants, and **IDRNN**,
+which infers a participant-specific representation *z* from that participant's history. CPRNN conditioned on *z* predicts the next
+choice; integrating over IDRNN's posterior gives the participant's policy. DIVA approaches the predictive accuracy of an unconstrained
+RNN while its representations recover individual differences that the RNN's hidden state entangles with the task.
 
-| Purpose | Files |
-|---|---|
-| Models, training, held-out evaluation | `modelsandtraining.py`, `run_Q_model.py`, `testing_script.py`, `eval_marginal_heldout.py`, `eval_matched_pair_heldout.py` |
-| Cognitive-model fits (EM hierarchical + common-process) | `RL_fittingfunctions2.py`, `dezfouli_cog_model.py`, `thalmann_cog_model*.py`, `compute_synthetic_cog_nll_*.py` |
-| Nested cross-validation (Optuna HP search, per-fold winners, canonical retrain) | `nested_cv/`, `submit_nested_cv.sh`, `apply_per_key_mode.py`, `pooled_nested_nll.py` |
-| Posterior tempering (cold posterior, one τ per outer fold) | `diag_*_temperature.py`, `diag_dezfouli_marg_depth.py`, `build_pertask_tau_tree.py` |
-| Data preparation | `data_generation.py`, `sim_Q_data.py`, `make_synthetic_folds.py`, `load_dezfouli.py`, `load_thalmann*.py`, `build_thalmann_full_data.py`, `build_pooled_subsets*.py`, `build_wps_*.py` |
-| Environment simulators for the generative analyses | `simulate_dezfouli_bandit.py`, `simulate_two_armed_bandit.py`, `simulate_restless_bandit.py` |
-| Figure notebooks | `synthetic_publication_panels.ipynb`, `dezfouli_publication_panels.ipynb`, `thalmann_results.ipynb` |
-| Headless figure runners (execute the notebook cells listed below) | `run_synthetic_fig_panelc.py`, `run_dezfouli_fig_cont30_tau.py`, `run_thalmann_fig_tau.py` |
+This repository reproduces every figure, table and number of the paper (main text and Supplementary Information) on three datasets:
+simulated Q-learning agents (Fig. 2), the clinical two-armed bandit data of Dezfouli et al. 2019 (Fig. 3) and the three-task
+reward-learning data of Witte, Thalmann & Schulz (Fig. 4).
 
-Cell numbers below are 0-based indices over the notebook's **code cells**.
+## Reproducing the paper in three levels
 
-## Figure provenance
+| level | what you run | needs | time |
+|---|---|---|---|
+| **1. Figures and tables** | `make all` | the shipped `results/` (this repository) | minutes on a laptop |
+| **2. Analyses** | `analysis/` scripts: trained models and evaluation outputs → `results/` | trained runs (level 3) and the data | CPU hours (read-out bootstraps), a few GPU minutes (roll-outs) |
+| **3. Models** | `experiments/` pipelines: data → hyper-parameter search → training → held-out evaluation | the data | GPU days (≈ 5,000 training runs in total) |
 
-### Fig. 2, simulated data (`synthetic_publication_panels.ipynb` cell 12)
+Level 1 is what most readers need: `results/` holds every intermediate quantity the figures and statistics are computed from
+(per-participant held-out likelihoods, latent representations, read-out bootstraps, simulation summaries; about 2 MB), and
+`tables/make_tables.py` checks every recomputed value against the published one.
 
-Population cohort = datasets 100–109. Pipeline driver: `run_population_replication.sh`
-(nested CV via `nested_cv/`), then `run_pop_finish.sh`, `run_pop_ce.sh`, `run_pop_envdecode.sh`.
-
-| Panel | Input | Producer |
-|---|---|---|
-| a | `final_plots/synthetic/nested_cv_z1_pop/dataset*/nested_cv_summary.json`, `cp_rnn_nll_nestedcv_pop.csv`, `cog_nll_perfold_synthetic_marginal_pop.csv` | `analyze_synthetic_nested_cv.py`, `compute_cp_rnn_nll_nestedcv.py`, `compute_synthetic_cog_nll_perfold.py` + `compute_synthetic_cog_nll_marginal.py` |
-| b | same summary JSONs (dimension-matched LOO ridge R²) | `analyze_synthetic_nested_cv.py` |
-| c | canonical latents of the median-|r| dataset | `extract_canonical_latents.py` |
-| d | `env_decoding_canonical_pop.csv` | `decode_environment_canonical.py` |
-| e | `plots_dataset107/step1_three_regressions.npz` | `analyze_synthetic_three_regressions.py` (via `run_pop_ce.sh`, `collect_pop_ce.py`) |
-
-### Fig. 3, Dezfouli et al. data (`dezfouli_publication_panels.ipynb` cell 17, `Z_DIM = 3`)
-
-| Panel | Input | Producer |
-|---|---|---|
-| a | `final_plots/dezfouli_z3_full_cont30_tau/per_participant_nll.csv` | continuous-encoder retrains and causal marginal evaluation: `submit_dezfouli_cont30.py` → `run_dezfouli_eval_fold.sh` → `eval_matched_pair_heldout.py` → `aggregate_dezfouli_marginal.py`; τ fitted leave-one-fold-out with `diag_dezfouli_temperature.py`; cognitive-model and RNN columns carried from `analyze_dezfouli_nested_cv.py` (cog fits: `dezfouli_cog_model.py`) |
-| b, c | `canonical/idrnn/all_30_step1_z.npy`, `latents_train_step1.npy` | `extract_canonical_latents_dezfouli.py`; SVM/McNemar variants in `panelb_svm_decoding.py` |
-| e | `three_regressions_dezfouli_fix419.npz` (cached as `panel_e_omnibus_bootstrap.npz` by cell 15) | `analyze_dezfouli_three_regressions.py --idrnn_seed_override 419 --out_suffix _fix419` |
-
-Supplementary latent-dimension figure: cell 18 of the same notebook.
-
-### Fig. 4, three-task data (`thalmann_results.ipynb` cell 44, `PANEL_A_SOURCE = "pertask"`)
-
-| Panel | Input | Producer |
-|---|---|---|
-| a | `final_plots/thalmann_z3_pertask_pooled_tau/{per_participant_nll_marginal.csv, nll_means.json}` | per-task models: `submit_pertask_retrain.py` (HP winners from `pooled_nested_nll.py`) → `submit_pertask_chain.py` → `run_pertask_eval_fold.sh` → `eval_marginal_heldout.py`; τ from `diag_pertask_temperature.py` applied by `build_pertask_tau_tree.py`; `aggregate_marginal_nll_pertask.py`; cognitive models `thalmann_cog_model_3task.py`, `thalmann_cog_model_3task_pertask.py` |
-| b | `final_plots/thalmann_z3_s2_full/regret/step1_cross_task_regret_ffc.npz` | `analyze_cross_task_regret_canonical.py` (`REGRET_SUFFIX=_ffc N_RNG_SEEDS=100`) on the pooled two-task canonical model (`run_thalmann_canonical_full.py`, `extract_canonical_latents_thalmann.py`) |
-| c–g | `final_plots/thalmann_z3_s2_3task_full/decoding/*`, `final_plots/thalmann_z3_ds_*/decoding/seed_averaged_decoding.csv`, `final_plots/thalmann_z3_datascaling_s1x/datascaling_panel.csv` | `seed_averaged_representation.py`, `compute_loo_r2_traintest_bootstrap_perfold.py`, `compute_loo_r2_canonical_bf.py`, `analyze_z2_seed_matched.py`, `compute_s1extract_panel.py`, `compute_datascaling_traintest_bootstrap_perfold.py`, `compute_datascaling_canonical_bf.py` (batch wrappers: `compute_loo_r2_perfold.sbatch`, `compute_datascaling_perfold.sbatch`, `run_pooled_3task_consistency.sbatch`) |
-
-### Supplementary figures
-
-| Figure | Scripts |
-|---|---|
-| `step1_nll_within_participant` | `build_wps_splits.py`, `build_wps_dezfouli_block.py`, `submit_wps_arm.py`, `eval_wps_nll.py`, `plot_wps_step1_nll.py`; in-context checks `eval_wps_horizon_position.py`, `eval_wps_context_check.py` |
-| `thalmann_nll_pertask_vs_joint` | joint arm `submit_joint_fix_arm.py` → `run_t012uw_eval_fold.sh` → `aggregate_marginal_nll_t012.py`; `plot_thalmann_pertask_vs_joint.py` |
-| `supp_synthetic_latent_grid` | `compute_synthetic_latent_grid.py`, `analyze_synthetic_canonical_step1_decoding.py`; rendered by `synthetic_publication_panels.ipynb` cell 16 |
-| `supp_loo_r2_extraction`, `supp_coverage_confound`, `supp_pc1_axis_scenarios`, `supp_axis_returners175`, `supp_axis_alldata236`, `supp_datascaling_regimes` | `thalmann_results.ipynb` cells 48–54 on `analyze_s1extract_decoding.py`, `compute_s1extract_panel.py`, `compute_mixedcorr_panel.py`, `compute_confound_units.py`, `analyze_vanilla_axis.py`, `analyze_confound_causal.py` |
-
-Fig. 1 and the supplementary architecture overview are assembled by hand and are not generated here.
-
-## Running
-
-Nested cross-validation for any dataset goes through one driver (stages a–g, see
-`REPLICATION_DEZFOULI_THALMANN.md` §2):
+## Installation
 
 ```bash
-bash submit_nested_cv.sh <synthetic|dezfouli|thalmann> stage_a_optuna --hypothesis_z 3 --run_suffix _z3
+conda env create -f environment.yml      # Python 3.9, exact package versions used for the paper
+conda activate diva
+```
+or `pip install -e .` into an existing Python ≥ 3.9 environment. Figures use the font *Nimbus Sans* (falls back to DejaVu Sans if missing).
+
+## Level 1: figures and tables
+
+```bash
+make all             # = make figures tables
+python figures/fig3.py                 # one figure -> figures/output/fig3.{pdf,png}
+python tables/make_tables.py           # Tables S3, S4 and all numbers quoted in the text -> tables/output/
 ```
 
-The launcher scripts target a SLURM cluster and hard-code the conda environment path; adjust
-`submit_nested_cv.sh`, `nested_cv/launch.py` and the `*.sbatch` headers for another system.
+`tables/make_tables.py` recomputes the 215 rows of Supplementary Tables S3–S4 and 237 numbers quoted in the text and compares each with
+the value printed in the paper (`tables/expected/`). It reports 13 differences, all listed with an explanation in
+`tables/expected/known_differences.csv` (rounding in the paper, e.g. 99.246 printed as 99.3); it exits with an error on any other difference.
 
-Environment: Python 3.9, numpy 1.26, pandas 2.3, scipy 1.13, scikit-learn 1.6, torch 2.6,
-matplotlib 3.9, pingouin 0.5.5 (Bayes factors), optuna, joblib. Figure cells need no GPU.
+| paper | script | results used |
+|---|---|---|
+| Fig. 2 | `figures/fig2.py` | `results/synthetic/{heldout_nll,alpha_decoding,canonical,environment_decoding,generative}` |
+| Fig. 3 | `figures/fig3.py` | `results/dezfouli/{heldout_nll,diagnosis_readout,generative}` |
+| Fig. 4 | `figures/fig4.py` | `results/multitask/{heldout_nll,trait_readout,pc1_axis,datascaling,generative,traits}` |
+| Fig. S1 | `figures/figS1.py` | `results/*/within_participant` |
+| Fig. S2 | `figures/figS2.py` | `results/multitask/pertask_vs_joint` |
+| Fig. S3 | `figures/figS3.py` | `results/*/amortisation` |
+| Fig. S4 | `figures/figS4.py` | `results/dezfouli/latents` |
+| Fig. S6 | `figures/figS6.py` | `results/multitask/{coverage,trait_readout,traits}` |
+| Fig. S7 | `figures/figS7.py` | `results/multitask/pc1_axis` |
+| Fig. S8 | `figures/figS8.py` | `results/multitask/datascaling` |
+| Fig. S9 | `figures/figS9.py` | `results/*/dz_ablation` |
+| Fig. S10 | `figures/figS10.py` | `results/*/dz_ablation` |
+| Tables S3, S4, text | `tables/make_tables.py` (per-figure modules in `tables/stats/`) | all of the above |
 
-Raw data are not included. Dezfouli et al. 2019 and Witte et al. provide their datasets; synthetic
-data are generated by `data_generation.py` through the `prep_synth` stage.
+Fig. 1, Fig. S5 (architecture overview) and Table S2 (selected hyper-parameters, see `experiments/*/hyperparameters/`) are not generated by code.
+
+## Levels 2 and 3: from raw data to results
+
+1. **Data.** `python data/download.py` fetches the public data into `data/raw/` and checks MD5 sums (see [`data/README.md`](data/README.md)):
+   Dezfouli et al. (2019) from the PLOS Computational Biology supplement, Witte et al. from OSF ([osf.io/ra7su](https://osf.io/ra7su/)).
+   The simulated datasets are shipped in `data/synthetic/`. Then `python experiments/<dataset>/prepare_data.py` builds the arrays.
+2. **Models.** [`experiments/README.md`](experiments/README.md) lists every model pool of the paper (run directory, figures, analysis
+   script that reads it). [`experiments/synthetic`](experiments/synthetic/README.md), [`experiments/dezfouli`](experiments/dezfouli/README.md) and
+   [`experiments/multitask`](experiments/multitask/README.md) list, for every model family in the paper, the exact training and evaluation
+   commands (`experiments/train.py`, `experiments/evaluate.py`), the cognitive-model fits (`experiments/<dataset>/fit_cognitive.py`) and the
+   frozen hyper-parameter search results (`experiments/<dataset>/hyperparameters/`). Training is GPU-bound; commands are independent and can be
+   run with any scheduler (`experiments/slurm_example.sh`).
+3. **Analyses.** [`analysis/`](analysis/README.md) turns trained runs into the files in `results/`.
+
+## Trained models
+
+[`models/`](models/README.md) contains the canonical full-cohort model of each dataset (the single model behind the representation and
+simulation panels), with a minimal example of loading a model, inferring a participant's representation and simulating choices.
+
+## Library
+
+`diva/` is a small package (`pip install -e .`):
+
+| module | content |
+|---|---|
+| `diva.models` | CPRNN, IDRNN, DIVA (step-2 model), unconstrained RNN |
+| `diva.train` | two-step training (step 1: CPRNN + embeddings; step 2: distillation into IDRNN), inner cross-validation, RNN training |
+| `diva.evaluate` | causal posterior-weighted held-out likelihood, posterior tempering, run loading |
+| `diva.selection` | hyper-parameter grids, Optuna search, per-fold winners, canonical model selection |
+| `diva.cognitive` | hierarchical (EM) and common-process fits of the cognitive models |
+| `diva.simulate` | task simulators (synthetic reversal bandit, Dezfouli et al. schedules, two-armed and restless bandits) |
+| `diva.data` | preprocessing of the three datasets, questionnaire scoring |
+| `diva.stats`, `diva.plotting` | statistical tests (JZS Bayes factors), figure style |
+
+## Tests
+
+`python tests/<file>.py` (also runs under pytest). The tests compare the library against reference outputs of the code that produced the
+paper: model construction, training trajectories, held-out likelihoods of published checkpoints, data preprocessing, cognitive-model fits and
+simulators. Set `DIVA_TEST_ATOL=0` for bitwise comparison (passes on the machine that generated the references; across CPU types float32
+recurrences differ by up to ~5e-6).
+
+## Citation
+
+See [`CITATION.cff`](CITATION.cff). If you use the datasets, please also cite Dezfouli et al. (2019), *PLOS Comput. Biol.* 15(6): e1006903,
+and Witte, Thalmann & Schulz (OSF project ra7su).
+
+## Licence
+
+Code: MIT (see `LICENSE`). The behavioural data are not redistributed here; they are subject to the terms of their original publications.

@@ -1,0 +1,12 @@
+{
+  "winner": {
+    "lmbd": 0.2,
+    "z": 3,
+    "epochs": 3000,
+    "step1_epochs": 3000,
+    "hidden": 5
+  },
+  "cv_val_loss": 0.19780061642328897,
+  "n_candidates": 16,
+  "cfg": "epochs3000_hidden5_lmbd0p2_step1_epochs3000_z3"
+}

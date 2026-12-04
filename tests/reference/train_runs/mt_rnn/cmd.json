@@ -1,0 +1,21 @@
+{
+ "family": "multitask",
+ "args": [
+  "--seed",
+  "7",
+  "--hidden",
+  "4",
+  "--dgp",
+  "thalmann",
+  "--latent",
+  "False",
+  "--epochs",
+  "110",
+  "--task_emb_dim",
+  "4",
+  "--block_weight_mode",
+  "uniform",
+  "--z",
+  "1"
+ ]
+}

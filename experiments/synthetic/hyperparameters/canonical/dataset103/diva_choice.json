@@ -1,0 +1,214 @@
+{
+  "dgp": "synthetic",
+  "arch": "idrnn",
+  "dataset_id": 103,
+  "hypothesis_z": 1,
+  "hp": {
+    "lmbd": 0.2,
+    "z": 1,
+    "hidden": 10,
+    "step1_epochs": 3000,
+    "epochs": 3000
+  },
+  "hp_tag": "epochs3000_hidden10_lmbd0p2_step1_epochs3000_z1",
+  "selection_reason": "mode (wins 2/3 folds)",
+  "per_fold_winner_tags": [
+    "epochs1000_hidden10_lmbd0p2_step1_epochs3000_z1",
+    "epochs3000_hidden10_lmbd0p2_step1_epochs3000_z1",
+    "epochs3000_hidden10_lmbd0p2_step1_epochs3000_z1"
+  ],
+  "per_fold_winner_cv_val_loss": [
+    0.20487061639626822,
+    0.15669746696949005,
+    0.12764172752698263
+  ],
+  "seeds": [
+    200,
+    300,
+    400,
+    500,
+    600,
+    999,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    408,
+    409,
+    410,
+    411,
+    412,
+    413,
+    414,
+    415,
+    416,
+    417,
+    418,
+    419
+  ],
+  "canonical_runs_dir": "final_plots/synthetic_z1/dataset103/canonical/idrnn/runs",
+  "selected_seed": 403,
+  "selected_seed_score": 0.057005882263183594,
+  "score_key": "min_train_loss",
+  "selected_run_dir": "final_plots/synthetic_z1/dataset103/canonical/idrnn/runs/seed_403",
+  "all_seed_scores": [
+    {
+      "seed": 403,
+      "score": 0.057005882263183594,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 407,
+      "score": 0.12003916501998901,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 410,
+      "score": 0.12145009636878967,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 2021,
+      "score": 0.127865731716156,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 406,
+      "score": 0.13338199257850647,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 404,
+      "score": 0.13346415758132935,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 415,
+      "score": 0.14656013250350952,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 414,
+      "score": 0.15176701545715332,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 412,
+      "score": 0.155243918299675,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 200,
+      "score": 0.17070062458515167,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 2022,
+      "score": 0.1724967509508133,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 408,
+      "score": 0.17296288907527924,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 402,
+      "score": 0.17353253066539764,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 300,
+      "score": 0.1743353009223938,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 500,
+      "score": 0.17778240144252777,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 418,
+      "score": 0.18269000947475433,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 401,
+      "score": 0.18424616754055023,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 405,
+      "score": 0.19017308950424194,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 419,
+      "score": 0.19019095599651337,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 400,
+      "score": 0.19505715370178223,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 2025,
+      "score": 0.20345476269721985,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 2023,
+      "score": 0.20906470715999603,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 413,
+      "score": 0.2129710167646408,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 416,
+      "score": 0.21452639997005463,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 2024,
+      "score": 0.215570330619812,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 411,
+      "score": 0.2208261489868164,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 417,
+      "score": 0.22295452654361725,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 600,
+      "score": 0.23848097026348114,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 409,
+      "score": 0.2624661922454834,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 999,
+      "score": 0.271131694316864,
+      "key": "min_train_loss"
+    }
+  ]
+}

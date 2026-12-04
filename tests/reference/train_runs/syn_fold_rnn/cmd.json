@@ -1,0 +1,15 @@
+{
+ "family": "synthetic",
+ "args": [
+  "--seed",
+  "7",
+  "--hidden",
+  "4",
+  "--fold",
+  "0",
+  "--latent",
+  "False",
+  "--epochs",
+  "110"
+ ]
+}

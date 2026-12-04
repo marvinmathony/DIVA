@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "DIVA: Disentangled Individual Variation Architecture"
+type: software
+license: MIT
+repository-code: "https://github.com/marvinmathony/DIVA"
+authors:
+  - family-names: Mathony
+    given-names: Marvin
+    affiliation: Helmholtz Munich
+  - family-names: Modirshanechi
+    given-names: Alireza
+    affiliation: Helmholtz Munich
+  - family-names: Schulz
+    given-names: Eric
+    affiliation: Helmholtz Munich
+preferred-citation:
+  type: article
+  title: "Unsupervised Discovery of Individual Differences with Neural Networks"
+  authors:
+    - family-names: Mathony
+      given-names: Marvin
+    - family-names: Modirshanechi
+      given-names: Alireza
+    - family-names: Schulz
+      given-names: Eric

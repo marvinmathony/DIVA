@@ -1,0 +1,210 @@
+{
+  "dgp": "synthetic",
+  "arch": "vanilla",
+  "dataset_id": 102,
+  "hypothesis_z": null,
+  "hp": {
+    "hidden": 10
+  },
+  "hp_tag": "hidden10",
+  "selection_reason": "mode (wins 2/3 folds)",
+  "per_fold_winner_tags": [
+    "hidden15",
+    "hidden10",
+    "hidden10"
+  ],
+  "per_fold_winner_cv_val_loss": [
+    0.49837685624758404,
+    0.5011040170987447,
+    0.4926448365052541
+  ],
+  "seeds": [
+    200,
+    300,
+    400,
+    500,
+    600,
+    999,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    408,
+    409,
+    410,
+    411,
+    412,
+    413,
+    414,
+    415,
+    416,
+    417,
+    418,
+    419
+  ],
+  "canonical_runs_dir": "final_plots/synthetic/dataset102/canonical/vanilla/runs",
+  "selected_seed": 411,
+  "selected_seed_score": 0.49335533380508423,
+  "score_key": "min_train_loss",
+  "selected_run_dir": "final_plots/synthetic/dataset102/canonical/vanilla/runs/seed_411",
+  "all_seed_scores": [
+    {
+      "seed": 411,
+      "score": 0.49335533380508423,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 401,
+      "score": 0.49336668848991394,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 405,
+      "score": 0.4934553802013397,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 2025,
+      "score": 0.49357476830482483,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 409,
+      "score": 0.49360883235931396,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 2023,
+      "score": 0.4936140477657318,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 408,
+      "score": 0.4936316907405853,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 400,
+      "score": 0.493640273809433,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 2022,
+      "score": 0.49371859431266785,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 410,
+      "score": 0.49377357959747314,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 500,
+      "score": 0.49391302466392517,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 404,
+      "score": 0.49401870369911194,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 419,
+      "score": 0.4941917359828949,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 412,
+      "score": 0.49428144097328186,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 416,
+      "score": 0.4942934513092041,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 2021,
+      "score": 0.4946122467517853,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 200,
+      "score": 0.49486660957336426,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 999,
+      "score": 0.49511805176734924,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 402,
+      "score": 0.49578797817230225,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 417,
+      "score": 0.4959709048271179,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 413,
+      "score": 0.4960995018482208,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 418,
+      "score": 0.49642762541770935,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 300,
+      "score": 0.49825355410575867,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 600,
+      "score": 0.49951332807540894,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 407,
+      "score": 0.49954691529273987,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 414,
+      "score": 0.5005943179130554,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 403,
+      "score": 0.5010347366333008,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 406,
+      "score": 0.5016193389892578,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 415,
+      "score": 0.5018690824508667,
+      "key": "min_train_loss"
+    },
+    {
+      "seed": 2024,
+      "score": 0.5021663308143616,
+      "key": "min_train_loss"
+    }
+  ]
+}
