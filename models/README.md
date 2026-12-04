@@ -128,10 +128,9 @@ paper's read-outs use all 10 seeds of the 3-task pool, so the two 3-task models 
 | `diva_two_task/` | DIVA trained on the two-armed and restless bandits only (horizon task held out), seed 401 (lowest `cv_val_loss` of 15), inner-CV-selected epoch 742 | as `diva/` | Fig. 4f (roll-outs of the step-1 CPRNN conditioned on the step-1 embeddings; `analysis/multitask/generative.py`) |
 
 Training commands: `experiments/multitask/README.md` §4 (`runs/multitask/t012/{full_z3/diva,full/rnn}/seed_S`, `runs/multitask/s2/full_z3/diva/seed_401`).
-In `config.json` only `data_dir` was rewritten to the repository layout. The step 2 of both DIVA models was trained before the inner-CV fix
-described in `experiments/multitask/README.md` §4 (per-block encoder, CPRNN state carried across blocks, although `config.json` records the
-continuous encoder); the paper uses only their step-1 embeddings and CPRNN. `load_run` builds the recorded configuration (used below);
-`load_run(..., continuous_encoder=False, reinit_decoder_per_block=False)` gives the training-time one. The held-out likelihoods of Fig. 4a come from per-fold models,
+In `config.json` only `data_dir` was rewritten to the repository layout. The paper uses only the step-1 embeddings and CPRNN of both DIVA
+models. Their step 2 was trained with a per-block encoder and the CPRNN state carried across blocks: `load_run(..., continuous_encoder=False,
+reinit_decoder_per_block=False)` rebuilds that configuration, while the default (used below) builds the one recorded in `config.json`. The held-out likelihoods of Fig. 4a come from per-fold models,
 which are not shipped (`analysis/multitask/README.md`).
 
 Usage (CPU, about 3 s; needs `data/processed/multitask/sub_t012_full`, see `data/README.md`). These models saw every participant, so the NLL

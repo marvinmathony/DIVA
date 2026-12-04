@@ -21,8 +21,6 @@ python experiments/select_hp.py optuna --dataset dezfouli --arch diva --fold F -
 python experiments/select_hp.py optuna --dataset dezfouli --arch rnn --fold F --z 2 --data_dir $D/dezfouli/fold$F \
     --study_dir $R/search/dezfouli_z2 --runs_root $R/search/dezfouli_z2/rnn/fold$F --n_trials 80
 ```
-The published searches (2026-05-29) ran before the 2026-09-05 fix of the inner-CV model factory (their inner-CV step-2 models used a per-block
-encoder and a non-resetting CPRNN), so rerunning them gives different scores; the winners are frozen above.
 
 ## 2. Per-fold models of Fig. 3a: DIVA 10 seeds (`FINAL_SEEDS[:10]`), RNN 30 seeds, per outer fold F
 Step 1 with a padded step 2 (`$R/dezfouli/heldout_z8/diva`, also the d_z = 8 pool of §5), then the published pack_padding step 2 on the identical

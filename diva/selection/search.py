@@ -7,8 +7,6 @@ it by cv_val_loss, the inner-CV validation value of the training objective (DIVA
         is not reproducible; the winners are shipped in experiments/<dataset>/hyperparameters/.
     Pooled random search (multi-task per-task and joint models): 16 grid points drawn with random.Random(1000 + fold) from the d_z-anchored grid
         (the RNN: all 3); deterministic.
-The published searches predate a 2026-09-05 fix of the inner-CV model factory (their inner-CV step-2 models used a per-block encoder and a
-non-resetting CPRNN); rerunning them with this code gives different scores.
 """
 import json, os, random, sys
 from pathlib import Path

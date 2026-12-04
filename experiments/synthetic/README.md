@@ -23,8 +23,7 @@ python experiments/select_hp.py optuna --dataset synthetic --arch rnn --fold F -
     --study_dir $R/search/synthetic/dataset$ID --runs_root $R/search/synthetic/dataset$ID/rnn/fold$F --n_trials 6
 python experiments/select_hp.py optuna_winner --dataset synthetic --arch diva --fold F --z 1 --study_dir $R/search/synthetic/dataset$ID --out $H/per_fold/dataset$ID/diva/fold$F.json
 ```
-(The paper's searches ran 16 parallel workers with `--worker 0..15 --n_trials 1`, and predate a fix of the inner-CV model factory that does not
-affect single-block synthetic data.)
+(The paper's searches ran 16 parallel workers with `--worker 0..15 --n_trials 1`.)
 
 ## 2. Per-fold models (Fig. 2a/b, S3a): 30 seeds x 3 folds; ID 100-109 and the original cohort
 Pools `$R/synthetic/dataset$ID/heldout_z1/diva/fold$F/seed_$S` and `$R/synthetic/dataset$ID/heldout/rnn/fold$F/seed_$S`:

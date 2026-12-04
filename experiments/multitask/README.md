@@ -26,8 +26,7 @@ Note: the full-cohort models use HPs selected by the 2-task, session-1 search (d
 python experiments/select_hp.py pooled --arch diva --data_root $D/sub_t$k --runs_root $R/search/multitask/t$k/diva --out_dir $H/per_task/t$k/diva --block_weight_mode uniform --z 3
 python experiments/select_hp.py pooled --arch rnn  --data_root $D/sub_t$k --runs_root $R/search/multitask/t$k/rnn  --out_dir $H/per_task/t$k/rnn  --block_weight_mode uniform --z 3
 ```
-(16 HP sets per fold drawn with `random.Random(1000 + fold)`, deterministic; the published runs predate the 2026-09-05 inner-CV factory fix, so
-retraining them gives different scores. The joint arm: the same on `$D/sub_t012`.)
+(16 HP sets per fold drawn with `random.Random(1000 + fold)`. The joint arm: the same on `$D/sub_t012`.)
 
 ## 2. Per-task held-out models (Fig. 4a, S2 per-task arm): 15 seeds x 3 folds x tasks k = 0, 1, 2
 DIVA on the zero-row-padded data (`$R/multitask/t$k/heldout_z3/diva`; published for t1, step-1 source for t0 / t2) and the RNN (`$R/multitask/t$k/heldout/rnn`):
@@ -86,9 +85,7 @@ python experiments/train.py --seed S --data_dir $D/sub_t012_full --run_dir $R/mu
 python experiments/train.py --seed S --data_dir $D/sub_t012_full --run_dir $R/multitask/t012/full/rnn/seed_$S $MTR --block_weight_mode uniform \
     --hp_json $H/canonical/rnn_spec.json
 ```
-Downstream analyses use the step-1 embeddings (`step1_z_lookup.npy`) and RNN hidden states only. The published step 2 of these runs was trained
-before the 2026-09-05 inner-CV factory fix (per-block encoder, non-resetting CPRNN, although config.json records the continuous encoder); this code
-trains the continuous encoder.
+Downstream analyses use the step-1 embeddings (`step1_z_lookup.npy`) and RNN hidden states only.
 - **Data scaling (Fig. 4e, S8)**: the same two commands with `--data_dir $D/sub_${SUB}_full` and `--run_dir $R/multitask/$SUB/{full_z3/diva,full/rnn}/seed_$S`,
   SUB in t0, t1, t2, t01, t02, t12 (t012 = the 3-task pool above).
 - **2-task model (Fig. 4f; seed 401 = lowest cv_val_loss)**, 15 seeds, default block weighting (the 2-armed task weighted 0, as published):

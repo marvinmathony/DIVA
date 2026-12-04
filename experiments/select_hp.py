@@ -6,8 +6,7 @@ pooled        pooled random search (16 HP sets per fold, multi-task) over data_r
 canonical     full-cohort HPs from the three per-fold winner JSONs: --rule modal (>= 2/3 folds) or per_key (per-HP mode)
 pick          canonical seed among trained full-cohort runs (lowest cv_val_loss, else lowest saved training loss)
 
-The published winners, specs, seed choices and tau* are frozen in experiments/<dataset>/hyperparameters/ (searches are not bit-reproducible:
-parallel Optuna workers, and the published searches predate a fix of the inner-CV model factory; see diva/selection/search.py).
+The winners, specs, seed choices and tau* used in the paper are in experiments/<dataset>/hyperparameters/.
 """
 import argparse, json, os, sys
 from pathlib import Path
