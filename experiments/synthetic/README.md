@@ -64,7 +64,7 @@ epochs is chosen by an inner 3-fold CV over the 200 agents, and `select_hp.py pi
 The models shipped in `models/synthetic/` (and the results computed from them: Figs. 2c-e, S3b/c, S9a-c, S10a) were trained with an earlier
 version of this code, in which step 1 kept the epoch whose choice probabilities were closest to those of the generating Q-learner, step 2 and the
 RNN trained for a fixed 3,000 epochs, and the seed was picked by training loss. Retraining with the code here gives slightly different values
-(e.g. |r| between the latent and the learning rate in Fig. 2c of 0.81 instead of 0.84 across the ten datasets) and the same conclusions.
+and the same conclusions.
 
 ## 4. d_z ablation (S3b, S9a-c, S10a): `$R/synthetic/dataset$ID/full_z$k/diva/seed_$S`, k in {2, 3, 5, 8}, seeds `FINAL_SEEDS[:10]`
 The canonical DIVA command of §3 with `--z k` and `--run_dir $R/synthetic/dataset$ID/full_z$k/diva/seed_$S` (k = 1 is the canonical pool).
