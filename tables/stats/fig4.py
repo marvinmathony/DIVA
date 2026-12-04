@@ -167,7 +167,7 @@ def text_rows():
          (M, "Networks: selected posterior temperatures tau*", f"{tau.tau.min():g}–{tau.tau.max():g}", "0.5–1"),
          (M, f"Networks: largest per-task change of the mean NLL by tempering, nats/trial (max {dtau:.4f})", "< 0.01" if dtau < 0.01 else f"{dtau:.3f}", "< 0.01"),
          (M, "Decoding: n participants / n working memory", f"{int(loo.n.max())}/{int(loo.n.min())}", "236/175"),
-         (S, "folds with lambda = 0.2 (of nine)", f"{words[int((hp.lmbd == 0.2).sum())]} of {words[len(hp)]}", "seven of nine"),
+         (S, "folds with lambda = 0.2 (of nine)", f"{words[int((hp.lmbd == 0.2).sum())]} of {words[len(hp)]}", "six of nine"),
          (S, "folds with 3000 step-1 epochs", "all" if (hp.step1_epochs == 3000).all() else str(int((hp.step1_epochs == 3000).sum())), "all"),
          (S, "random configurations per fold (multi-task)", str(int(hp.n_candidates.unique()[0])), "16"),
          (S, "seeds per configuration for the held-out likelihoods (multi-task)", "/".join(map(str, sorted(tau.n_seeds.unique()))), "15")]

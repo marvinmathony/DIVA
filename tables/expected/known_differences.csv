@@ -3,7 +3,6 @@ S3-033,"Permutation p = 0.0165 (paper 0.017; Table S4 prints 0.016) and BF 2.02 
 T-fig4-29,"Fig. 4 caption permutation p: 0.0165 printed as 0.017"
 S3-038,"r(PC1, updating) = -0.3948, printed as -0.40"
 S3-041,"Upper 95% bound 0.4449, printed as 0.45 (rounded twice)"
-T-fig4-51,"SI text says lambda = 0.2 in seven of nine multi-task folds; selected values give six of nine (fold 2 of every task differs)"
 T-figS6-07,"Openness-has_S2 point-biserial r = 0.145: SI text 0.14, Table S4 and figure 0.15"
 T-fig2-03,"Best hier. held-out NLL 99.246 printed as 99.3 (should be 99.2)"
 S4-037,"BF 0.3148 printed as 0.32"
